@@ -19,7 +19,7 @@ build-backend = "setuptools.build_meta"
 packages = ["fgr"]
 
 [tool.setuptools.package-data]
-fgr = ["gamedata.json"]
+fgr = ["gamedata.json", "corridor_search.c"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

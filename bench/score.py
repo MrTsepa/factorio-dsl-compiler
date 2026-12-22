@@ -151,6 +151,29 @@ def footprint(entities) -> tuple[int, int]:
     return (math.ceil(max(xs) - min(xs)), math.ceil(max(ys) - min(ys))) if xs else (0, 0)
 
 
+def inside_supplies(entities) -> int:
+    """Chests, loaders and infinity-pipes overlapping the block's bounding box. A real block
+    is fed and emptied at its edge, so an honest footprint has 0 of these."""
+    core = [e for e in entities if e["name"] not in BOUNDARY]
+
+    def box(es):
+        r = []
+        for e in es:
+            w, h = SIZE[e["name"]]
+            if e.get("direction", 0) in (4, 12):
+                w, h = h, w
+            x, y = e["position"]["x"], e["position"]["y"]
+            r.append((x - w / 2, y - h / 2, x + w / 2, y + h / 2))
+        return r
+    if not core:
+        return 0
+    b = box(core)
+    x0, y0, x1, y1 = (min(t[0] for t in b), min(t[1] for t in b),
+                      max(t[2] for t in b), max(t[3] for t in b))
+    return sum(a < x1 and c > x0 and d < y1 and f > y0 for a, d, c, f in box(
+        [e for e in entities if e["name"] in BOUNDARY - {"electric-energy-interface"}]))
+
+
 def contract(task: dict, bp: dict) -> list[str]:
     """Human-readable contract violations ([] = legal)."""
     bad, ents = [], bp.get("entities") or []
@@ -171,6 +194,9 @@ def contract(task: dict, bp: dict) -> list[str]:
                        f"{task.get('fluids', [])}, has {s.get('name')}")
         if e.get("items"):
             bad.append(f"{e['name']} at {e['position']} requests items/modules")
+    if task.get("edge_supply") and inside_supplies(ents):
+        bad.append(f"{inside_supplies(ents)} chests/loaders/infinity-pipes sit inside the "
+                   f"block; supplies and products must cross its edge by belt or pipe")
     if "max_box" in task:
         w, h = footprint(ents)
         a, b = sorted(task["max_box"])
@@ -224,6 +250,7 @@ def score(task: dict, text: str) -> dict:
             return out
         w, h = footprint(ents)
         out.update(footprint=[w, h], area=w * h, entities=len(ents),
+                   inside_supplies=inside_supplies(ents),
                    machines=sum(e["name"] in MACHINES for e in ents))
         if any("infinity" in v or "requests items" in v for v in out["violations"]):
             return out                                        # free goods: don't bother
@@ -269,10 +296,14 @@ def main() -> int:
     ap.add_argument("task")
     ap.add_argument("blueprint")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--edge-supply", action="store_true",
+                    help="also require every chest/loader/infinity-pipe outside the block")
     a = ap.parse_args()
     task = next((t for t in TASKS["tasks"] if t["id"] == a.task), None)
     if task is None:
         raise SystemExit(f"unknown task; pick from {[t['id'] for t in TASKS['tasks']]}")
+    if a.edge_supply:
+        task = {**task, "edge_supply": True}
     r = score(task, Path(a.blueprint).read_text())
     print(json.dumps(r) if a.json else show(r))
     return 0 if r["passed"] else 1

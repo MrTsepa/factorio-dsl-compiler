@@ -171,6 +171,28 @@ def cmd_solve(args) -> int:
     return 0
 
 
+def cmd_corridor(args) -> int:
+    """Search for a compact shared-corridor block (prototype; solid items only)."""
+    from .layout_corridor import CorridorInapplicable, compile_corridor, to_string
+    from .rates import RatesUnavailable
+    graph = parse(Path(args.source).read_text())
+    try:
+        blocks, stats = compile_corridor(graph, seconds=args.seconds, seed=args.seed)
+    except (CorridorInapplicable, RatesUnavailable) as e:
+        print(f"corridor failed: {e}", file=sys.stderr)
+        return 1
+    bp = to_string(blocks, label=Path(args.source).stem)
+    print(f"# {stats['blocks']} block(s) of {stats['block_area']} tiles; "
+          f"searches solved: {stats['searches_solved']}/{stats['searches']}")
+    print("# passes its own lane and capacity checks; not yet run in the game")
+    if args.bp_out:
+        Path(args.bp_out).write_text(bp + "\n")
+        print(f"blueprint string written to {args.bp_out}")
+    else:
+        print(bp)
+    return 0
+
+
 def cmd_validate_model(args) -> int:
     """Validate the verifier's geometric assumptions against Factorio data (via FBSR)."""
     from .fbsr_validation import FbsrUnavailable, format_checks, validate
@@ -205,6 +227,13 @@ def main(argv=None) -> int:
                    help="skip the bank template; always use the generic router")
     s.set_defaults(func=cmd_solve)
 
+    k = sub.add_parser("corridor", help="prototype: search for a compact two-row block")
+    k.add_argument("source")
+    k.add_argument("--bp-out", help="write the blueprint string to this file, not stdout")
+    k.add_argument("--seconds", type=float, default=15, help="search time per attempt")
+    k.add_argument("--seed", type=int, default=1)
+    k.set_defaults(func=cmd_corridor)
+
     r = sub.add_parser("rates", help="steady-state throughput estimate for a .fgr file")
     r.add_argument("source")
     r.add_argument("-g", "--generator", choices=sorted(GENERATORS), default=DEFAULT_GENERATOR)
@@ -224,7 +253,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         return args.func(args)
-    except (DslError, LayoutError) as exc:
+    except (DslError, *LayoutError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

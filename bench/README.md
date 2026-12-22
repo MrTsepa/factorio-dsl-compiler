@@ -53,3 +53,27 @@ building this bench. The fgr column was run once per task at the plain target ra
 agents' private reasoning is not in the logs. Useful code to mine: the tick simulators in
 `chemical_science-solo-1`, `advanced_circuit-solo-1` and `processing_unit-solo-1`, and the
 placement annealers in `circuits_6-sim-1` and `processing_unit-sim-1`.
+
+## Corridor generator (prototype)
+
+`fgr corridor spec.fgr` applies what the agents did -- two machine rows around shared belts,
+one item per lane, direct insertion, fast inserters, exact machine counts -- as a search
+(`fgr/layout_corridor.py`). Judged in-game with the stricter `score.py --edge-supply`, which
+requires every chest, loader and infinity-pipe to be outside the block:
+
+| Task | fgr solve | corridor | best agent | agent has supplies inside? |
+|---|---|---|---|---|
+| gears | 259 | 90 | - | |
+| red_science | 770 | 165 | - | |
+| circuits_6 (and circuits_compact) | 770 | 200 | 128 | yes, all runs |
+| green_science | 3375 | 240 | 189 | yes, all runs |
+| two_sciences | fail | 462 (2 blocks) | 220 | no |
+| circuits_14 | 2139 | 814 (3 blocks) | - | |
+
+All corridor rows pass; a dash means no agent was run on that task. The published human design
+for 6 circuits/s is 9x24 = 216 tiles. Blueprints are in `results/corridor/`; each took 17-55 s
+to find on 4 cores with a C compiler present.
+
+The generator was developed against these same tasks, so they are not a held-out test. Known
+gaps: no fluids, and no way for a product to cross a cut in a belt (an agent used a filtered
+inserter for that), which is why two_sciences needs two blocks.
