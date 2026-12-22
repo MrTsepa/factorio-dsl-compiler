@@ -48,3 +48,8 @@ building this bench. The fgr column was run once per task at the plain target ra
   Fix before the next round: supplies must enter by belt or pipe at the block edge.
 - The prompt rewards small footprints, which fgr does not optimise.
 - Agents shared 4 CPU cores and some wrote their own search programs, so times are rough.
+
+`results/transcripts/` holds each pilot run's commands, code and (shortened) output. The
+agents' private reasoning is not in the logs. Useful code to mine: the tick simulators in
+`chemical_science-solo-1`, `advanced_circuit-solo-1` and `processing_unit-solo-1`, and the
+placement annealers in `circuits_6-sim-1` and `processing_unit-sim-1`.
