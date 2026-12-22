@@ -2,6 +2,7 @@
  "warmup_s": 600,
  "window_s": 300,
  "pass_fraction": 0.95,
+ "edge_supply": true,
  "tasks": [
   {"id": "gears", "outputs": {"iron-gear-wheel": 5}, "inputs": ["iron-plate"]},
   {"id": "circuits_6", "outputs": {"electronic-circuit": 6}, "inputs": ["iron-plate", "copper-plate"]},
@@ -14,6 +15,9 @@
   {"id": "processing_unit", "outputs": {"processing-unit": 0.5}, "inputs": ["iron-plate", "copper-plate", "coal"], "fluids": ["petroleum-gas", "sulfuric-acid"]},
   {"id": "chemical_science", "outputs": {"chemical-science-pack": 0.5}, "inputs": ["iron-plate", "copper-plate", "coal"], "fluids": ["petroleum-gas", "water"]},
   {"id": "two_sciences", "outputs": {"automation-science-pack": 0.5, "logistic-science-pack": 0.5}, "inputs": ["iron-plate", "copper-plate"], "note": "outside the bank template: two products"},
-  {"id": "circuits_compact", "outputs": {"electronic-circuit": 6}, "inputs": ["iron-plate", "copper-plate"], "max_box": [26, 26], "note": "outside the compiler's vocabulary: footprint limit"}
+  {"id": "circuits_compact", "outputs": {"electronic-circuit": 6}, "inputs": ["iron-plate", "copper-plate"], "max_box": [26, 26], "note": "outside the compiler's vocabulary: footprint limit"},
+  {"id": "engine_unit", "outputs": {"engine-unit": 0.5}, "inputs": ["iron-plate", "steel-plate"], "note": "held out: not used while developing the corridor generator"},
+  {"id": "fast_inserter", "outputs": {"fast-inserter": 1}, "inputs": ["iron-plate", "copper-plate"], "note": "held out"},
+  {"id": "military_science", "outputs": {"military-science-pack": 0.5}, "inputs": ["iron-plate", "copper-plate", "steel-plate", "coal", "stone-brick"], "note": "held out"}
  ]
 }

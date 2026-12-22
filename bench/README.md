@@ -45,7 +45,7 @@ building this bench. The fgr column was run once per task at the plain target ra
   sit inside the block. 11 of 18 designs do that, some with no belts at all, which a
   player could not use as is. Designs without it are still far
   smaller: chemical_science solo is 702 tiles against fgr's 7128.
-  Fix before the next round: supplies must enter by belt or pipe at the block edge.
+  Fixed after the pilot: chests, loaders and infinity-pipes must now be outside the block.
 - The prompt rewards small footprints, which fgr does not optimise.
 - Agents shared 4 CPU cores and some wrote their own search programs, so times are rough.
 
@@ -58,7 +58,7 @@ placement annealers in `circuits_6-sim-1` and `processing_unit-sim-1`.
 
 `fgr corridor spec.fgr` applies what the agents did -- two machine rows around shared belts,
 one item per lane, direct insertion, fast inserters, exact machine counts -- as a search
-(`fgr/layout_corridor.py`). Judged in-game with the stricter `score.py --edge-supply`, which
+(`fgr/layout_corridor.py`). Judged in-game with the stricter supply rule (now the default), which
 requires every chest, loader and infinity-pipe to be outside the block:
 
 | Task | fgr solve | corridor | best agent | agent has supplies inside? |

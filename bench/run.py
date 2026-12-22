@@ -27,7 +27,7 @@ from pathlib import Path
 import score as sc
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "out" / "bench"
+OUT = ROOT / "out" / os.environ.get("BENCH_OUT", "bench")
 WS = Path("/tmp/fgr-bench-ws")
 ARMS = ("solo", "sim", "skill")
 TOOLS = "Bash,Read,Write,Edit,Skill"
@@ -78,7 +78,7 @@ def prepare(ws: Path, task: dict, arm: str) -> None:
 
 
 def sandbox(ws: Path, arm: str, cmd: list[str]) -> list[str]:
-    hide = [ROOT, WS, Path.home() / ".claude/projects", *map(Path, HIDE)]
+    hide = [ROOT, WS, Path.home() / ".claude/projects", Path.home() / ".cache/fgr", *map(Path, HIDE)]
     s = ["set -e", "mount --make-rprivate /", "mkdir -p /work /opt/bench",
          f"mount --bind {ws}/work /work", f"mount --bind {ws}/opt /opt/bench"]
     if arm != "solo":
@@ -103,7 +103,7 @@ def parse(stream: str) -> dict:
                 r["skill_used"] |= b["name"] == "Skill"
                 c = b["input"].get("command", "") if b["name"] == "Bash" else ""
                 r["fsim_runs"] += len(re.findall(r"\bfsim\b", c))
-                r["fgr_runs"] += len(re.findall(r"\bfgr (?:solve|compile)\b", c))
+                r["fgr_runs"] += len(re.findall(r"\bfgr (?:solve|compile|corridor)\b", c))
                 if SUSPECT.search(c):
                     r["suspect"].append(c[:300])
         elif ev.get("type") == "result":

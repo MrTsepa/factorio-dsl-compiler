@@ -16,7 +16,9 @@ only the file counts, and the run is stopped after @LIMIT@ minutes.
 - Logistics: transport-belt, underground-belt, splitter, inserter, long-handed-inserter,
   fast-inserter, pipe, pipe-to-ground, storage-tank
 - Power: small-electric-pole, medium-electric-pole, big-electric-pole, substation
-- Test scaffolding (not counted in the footprint):
+- Test scaffolding (not counted in the footprint). Every chest, infinity-pipe and loader must
+  lie OUTSIDE the bounding rectangle of all the other entities: supplies and products cross
+  the block's edge by belt, pipe or inserter. A chest inside that rectangle fails the design.
   - `infinity-chest`: endless supply of ONE raw input. `"infinity_settings":
     {"remove_unfiltered_items": true, "filters": [{"index": 1, "name": "iron-plate",
     "count": 1000, "mode": "exactly"}]}`

@@ -194,7 +194,7 @@ def contract(task: dict, bp: dict) -> list[str]:
                        f"{task.get('fluids', [])}, has {s.get('name')}")
         if e.get("items"):
             bad.append(f"{e['name']} at {e['position']} requests items/modules")
-    if task.get("edge_supply") and inside_supplies(ents):
+    if task.get("edge_supply", TASKS.get("edge_supply")) and inside_supplies(ents):
         bad.append(f"{inside_supplies(ents)} chests/loaders/infinity-pipes sit inside the "
                    f"block; supplies and products must cross its edge by belt or pipe")
     if "max_box" in task:
@@ -296,14 +296,10 @@ def main() -> int:
     ap.add_argument("task")
     ap.add_argument("blueprint")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--edge-supply", action="store_true",
-                    help="also require every chest/loader/infinity-pipe outside the block")
     a = ap.parse_args()
     task = next((t for t in TASKS["tasks"] if t["id"] == a.task), None)
     if task is None:
         raise SystemExit(f"unknown task; pick from {[t['id'] for t in TASKS['tasks']]}")
-    if a.edge_supply:
-        task = {**task, "edge_supply": True}
     r = score(task, Path(a.blueprint).read_text())
     print(json.dumps(r) if a.json else show(r))
     return 0 if r["passed"] else 1

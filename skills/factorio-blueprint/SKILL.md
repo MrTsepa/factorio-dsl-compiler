@@ -34,23 +34,31 @@ belts, pipes and poles. Never hand-place what fgr can compile.
    - One node per recipe; fgr makes the copies. Every ingredient of every recipe needs a
      lane into that node. `a -> b, c` feeds several consumers.
    - Names use letters, digits and underscores.
-3. Compile: `fgr solve line.fgr --bp-out blueprint.txt`. It exits non-zero and writes
-   nothing if the layout fails its checks.
-4. Test the result in the game if a simulator is available. fgr's own checks are static
-   and its rate is an upper bound: deep chains can deliver 10-25% less than planned.
+3. Compile, choosing by what the graph needs:
+   - **Solid items only:** `fgr corridor line.fgr --bp-out blueprint.txt`. Searches for a
+     compact block: two rows of machines around shared belts, direct insertion, supplies
+     entering at the edge. Takes 20-120 s, so allow a long command timeout. Handles several
+     outputs in one spec. `--seconds 40` or another `--seed` may find a smaller block.
+   - **Fluids, or corridor fails:** `fgr solve line.fgr --bp-out blueprint.txt`. Fast, but
+     several times larger.
+   Both exit non-zero and write nothing if the layout fails their checks.
+4. Test the result in the game if a simulator is available: fgr's own checks are static.
+5. If size matters, treat the result as a baseline to beat, not as the final answer: save it,
+   then look for empty columns or a better arrangement if the gain looks worth the time.
 
 ## When it does not work first time
 
-- **Delivers a bit less than the target:** raise the `@` rate by 10-30% and recompile.
-- **"FAILS VERIFICATION" or "solve failed":** the shape is too much for one block. Ask for
-  a half or a third of the rate and put that many copies side by side (below), or move a
-  stage into its own block.
-- **Several products:** one spec per product is more reliable than one shared graph.
-  Compile each one separately, then combine them.
+- **Delivers a bit less than the target:** raise the `@` rate by 5-30% and recompile.
+- **`corridor failed`:** give it more `--seconds`, or make one intermediate in a block of
+  its own.
+- **`fgr solve` "FAILS VERIFICATION" or "solve failed":** the shape is too much for one block.
+  Ask for a half or a third of the rate and put that many copies side by side (below).
+- **Several products with `fgr solve`:** one spec per product is more reliable than one
+  shared graph. Compile each one separately, then combine them.
 - **Combining blueprints:** a string is `"0" + base64(zlib(json))`. Decode each one, shift
   every entity's `position` so the bounding boxes do not touch (keep offsets EVEN), then
   renumber `entity_number` and the matching ids in `wires` (`[id_a, 5, id_b, 5]`), and
   encode the union. Each fgr block carries its own power source, so blocks stay independent.
-- **Tight space limits:** fgr lays out long, wide rows and does not optimise area. Check the
+- **Tight space limits:** `fgr solve` lays out long, wide rows and does not optimise area. Check the
   size early. If it cannot fit, hand-build a compact block and use the fgr output as a
   reference for correct entity fields, directions and machine counts.

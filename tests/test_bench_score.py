@@ -25,6 +25,7 @@ def chest(item):
 def test_legal_blueprint_and_footprint_excludes_scaffolding():
     ents = [ent("assembling-machine-2", 1.5, 1.5), ent("inserter", 3.5, 1.5),
             chest("iron-plate")]
+    assert sc.contract(TASK, {"entities": [*ents, ent("steel-chest", 3.5, 0.5)]})  # inside
     assert sc.footprint(ents) == (4, 3)
     assert sc.contract(TASK, {"entities": ents}) == []
 
