@@ -1,0 +1,7 @@
+# compiler-only reference spec for bench task gears
+input     iron_plate : iron-plate
+assembler iron_gear_wheel : iron-gear-wheel
+output    out @ 5/s
+
+iron_plate -> iron_gear_wheel
+iron_gear_wheel -> out

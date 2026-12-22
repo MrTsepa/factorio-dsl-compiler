@@ -93,3 +93,57 @@ def test_single_fluid_stage_banks():
         "battery -> out",
     ]))
     assert verify(g2, lay).ok
+
+
+def test_two_fluid_stage_uses_recipe_order():
+    """The game assigns fluids to a chemical plant's input boxes in RECIPE order (sulfur:
+    water, then petroleum). Swapped pipes verify fine but produce nothing in-game."""
+    from fgr.layout import CHEMICAL, FLUID_SOURCE, _fluid_connections
+    from fgr.fbsr_validation import _load_dump
+    g2, _plan, lay = _bank("\n".join([
+        "fluid gas : petroleum-gas", "fluid wet : water",
+        "chemical s : sulfur", "output out @ 2/s", "",
+        "gas ~> s", "wet ~> s", "s -> out"]))
+    assert verify(g2, lay).ok
+    order = [i["name"] for i in _load_dump("sulfur", "recipe", "vanilla", None)["ingredients"]
+             if i["type"] == "fluid"]
+    assert order == ["water", "petroleum-gas"]
+    plant = next(e for e in lay.entities if e.proto == CHEMICAL)
+    boxes = [t for t, flow in _fluid_connections(plant.proto, plant.x, plant.y, plant.direction)
+             if flow == "input"]
+    # flood each box's pipe network and see which source it reaches
+    pipes = {(e.x, e.y): e for e in lay.entities if e.proto in ("pipe", "pipe-to-ground")}
+    src = {(e.x, e.y): e.item for e in lay.entities if e.proto == FLUID_SOURCE}
+    from fgr.ir import DIR_DELTA, OPPOSITE
+
+    def reach(start):
+        seen, todo, found = {start}, [start], set()
+        while todo:
+            t = todo.pop()
+            if t in src:
+                found.add(src[t])
+                continue
+            e, nxt = pipes[t], []
+            if e.proto == "pipe":
+                nxt = [((t[0] + dx, t[1] + dy), (dx, dy)) for dx, dy in DIR_DELTA.values()]
+            else:
+                d = e.direction or 0
+                dx, dy = DIR_DELTA[d]
+                nxt = [((t[0] + dx, t[1] + dy), (dx, dy))]
+                bx, by = DIR_DELTA[OPPOSITE[d]]
+                for k in range(1, 12):
+                    o = pipes.get((t[0] + bx * k, t[1] + by * k))
+                    if o and o.proto == "pipe-to-ground" and (o.direction or 0) == OPPOSITE[d]:
+                        nxt.append(((o.x, o.y), None))
+                        break
+            for n, step in nxt:
+                if n in seen or (n not in pipes and n not in src):
+                    continue
+                o = pipes.get(n)
+                if step and o and o.proto == "pipe-to-ground" \
+                        and DIR_DELTA[o.direction or 0] != (-step[0], -step[1]):
+                    continue
+                seen.add(n)
+                todo.append(n)
+        return found
+    assert [reach(b) for b in boxes] == [{f} for f in order]

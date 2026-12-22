@@ -1,0 +1,19 @@
+{
+ "warmup_s": 600,
+ "window_s": 300,
+ "pass_fraction": 0.95,
+ "tasks": [
+  {"id": "gears", "outputs": {"iron-gear-wheel": 5}, "inputs": ["iron-plate"]},
+  {"id": "circuits_6", "outputs": {"electronic-circuit": 6}, "inputs": ["iron-plate", "copper-plate"]},
+  {"id": "circuits_14", "outputs": {"electronic-circuit": 14}, "inputs": ["iron-plate", "copper-plate"]},
+  {"id": "red_science", "outputs": {"automation-science-pack": 1}, "inputs": ["iron-plate", "copper-plate"]},
+  {"id": "green_science", "outputs": {"logistic-science-pack": 1}, "inputs": ["iron-plate", "copper-plate"]},
+  {"id": "plastic", "outputs": {"plastic-bar": 8}, "inputs": ["coal"], "fluids": ["petroleum-gas"]},
+  {"id": "battery", "outputs": {"battery": 1}, "inputs": ["iron-plate", "copper-plate"], "fluids": ["sulfuric-acid"]},
+  {"id": "advanced_circuit", "outputs": {"advanced-circuit": 2}, "inputs": ["iron-plate", "copper-plate", "coal"], "fluids": ["petroleum-gas"]},
+  {"id": "processing_unit", "outputs": {"processing-unit": 0.5}, "inputs": ["iron-plate", "copper-plate", "coal"], "fluids": ["petroleum-gas", "sulfuric-acid"]},
+  {"id": "chemical_science", "outputs": {"chemical-science-pack": 0.5}, "inputs": ["iron-plate", "copper-plate", "coal"], "fluids": ["petroleum-gas", "water"]},
+  {"id": "two_sciences", "outputs": {"automation-science-pack": 0.5, "logistic-science-pack": 0.5}, "inputs": ["iron-plate", "copper-plate"], "note": "outside the bank template: two products"},
+  {"id": "circuits_compact", "outputs": {"electronic-circuit": 6}, "inputs": ["iron-plate", "copper-plate"], "max_box": [26, 26], "note": "outside the compiler's vocabulary: footprint limit"}
+ ]
+}

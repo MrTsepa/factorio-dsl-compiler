@@ -18,5 +18,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = ["fgr"]
 
+[tool.setuptools.package-data]
+fgr = ["gamedata.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,9 @@
+# compiler-only reference spec for bench task plastic
+input     coal : coal
+fluid     petroleum_gas_src : petroleum-gas
+chemical  plastic_bar : plastic-bar
+output    out @ 8/s
+
+petroleum_gas_src ~> plastic_bar
+coal -> plastic_bar
+plastic_bar -> out

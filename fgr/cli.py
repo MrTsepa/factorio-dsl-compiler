@@ -161,8 +161,13 @@ def cmd_solve(args) -> int:
     desc = "sized by fgr solve: " + ", ".join(
         f"{o} >= {t}/s (expect ~{plan['expected_actual_per_s'].get(o)}/s)"
         for o, t in plan["target_per_s"].items())
-    print("\n## blueprint string")
-    print(to_blueprint_string(layout, label=Path(args.source).stem, description=desc))
+    bp = to_blueprint_string(layout, label=Path(args.source).stem, description=desc)
+    if args.bp_out:
+        Path(args.bp_out).write_text(bp + "\n")
+        print(f"\n## blueprint string written to {args.bp_out}")
+    else:
+        print("\n## blueprint string")
+        print(bp)
     return 0
 
 
@@ -195,6 +200,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("solve", help="size a factory to its @rate annotations -> sized blueprint")
     s.add_argument("source")
     s.add_argument("-g", "--generator", choices=sorted(GENERATORS), default=DEFAULT_GENERATOR)
+    s.add_argument("--bp-out", help="write the blueprint string to this file, not stdout")
     s.add_argument("--no-bank", action="store_true",
                    help="skip the bank template; always use the generic router")
     s.set_defaults(func=cmd_solve)

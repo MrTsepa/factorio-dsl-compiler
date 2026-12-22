@@ -102,7 +102,9 @@ def plan_dag(graph: Graph, dumper):
         product[n] = prod
         typed = _ingredients(graph.nodes[n], dumper, types=True)
         needs[n] = {i: a for i, (a, t) in typed.items() if t == "item"}
-        fl = sorted(i for i, (a, t) in typed.items() if t == "fluid")
+        # RECIPE order, not alphabetical: the game assigns fluid ingredients to a
+        # machine's input boxes in recipe order, so swapping them starves the machine
+        fl = [i for i, (a, t) in typed.items() if t == "fluid"]
         if len(fl) > 2:
             raise BankInapplicable(f"stage {n} needs {len(fl)} fluids (a chem "
                                    f"plant has two input boxes)")

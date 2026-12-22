@@ -25,6 +25,8 @@ of scope here.)
 
 from __future__ import annotations
 
+import copy
+import functools
 import glob
 import json
 import os
@@ -74,12 +76,24 @@ def _rotate_cw(v, quarter_turns: int) -> tuple[float, float]:
     return (x, y)
 
 
+@functools.lru_cache(maxsize=1)
+def _bundled() -> dict:
+    """The distilled prototype data shipped with the package (see
+    scripts/extract_game_data.py) -- {} if the file is missing."""
+    path = Path(__file__).with_name("gamedata.json")
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def _load_dump(name: str, kind: str, profile: str, dumper) -> dict:
-    """Return a dumped prototype's JSON (kind = 'entity' | 'recipe' | ...), generating
-    the dump on demand if needed."""
+    """Return a prototype's JSON (kind = 'entity' | 'recipe' | ...): an existing FBSR
+    dump if there is one, else the bundled game data, else a dump made on demand."""
     ddir = _dump_dir(profile)
     pattern = str(ddir / f"{profile} {kind} {name} *.json")
     matches = sorted(glob.glob(pattern))
+    if not matches and profile == "vanilla":
+        proto = _bundled().get(kind, {}).get(name)
+        if proto is not None:
+            return copy.deepcopy(proto)
     if not matches and dumper is not None:
         dumper(name, kind)
         matches = sorted(glob.glob(pattern))
@@ -94,11 +108,12 @@ def _load_proto(proto: str, profile: str, dumper) -> dict:
 
 
 def _fbsr_dumper():
-    """A callback that runs `fbsr.sh dump-<kind> <name>` to create missing dumps."""
+    """A callback that runs `fbsr.sh dump-<kind> <name>` to create missing dumps (a
+    no-op when the wrapper isn't there: the bundled data may be all we need)."""
     from .render import fbsr_script
     script = fbsr_script()
     if not script.exists():
-        return None
+        return lambda name, kind="entity": None
 
     def dump(name: str, kind: str = "entity") -> None:
         subprocess.run(["bash", str(script), f"dump-{kind}", name],

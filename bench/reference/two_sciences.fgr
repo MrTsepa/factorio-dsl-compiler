@@ -1,0 +1,28 @@
+# compiler-only reference spec for bench task two_sciences
+input iron : iron-plate
+input copper : copper-plate
+assembler gear : iron-gear-wheel
+assembler red : automation-science-pack
+assembler cable : copper-cable
+assembler chip : electronic-circuit
+assembler arm : inserter
+assembler belt : transport-belt
+assembler green : logistic-science-pack
+output red_out @ 0.5/s
+output green_out @ 0.5/s
+
+iron -> gear
+copper -> red
+gear -> red
+red -> red_out
+copper -> cable
+cable -> chip
+iron -> chip
+iron -> arm
+gear -> arm
+chip -> arm
+iron -> belt
+gear -> belt
+arm -> green
+belt -> green
+green -> green_out
