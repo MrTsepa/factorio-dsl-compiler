@@ -1,0 +1,24 @@
+# compiler-only reference spec for bench task military_science (held out)
+input iron : iron-plate
+input copper : copper-plate
+input steel : steel-plate
+input coal : coal
+input brick : stone-brick
+assembler mag : firearm-magazine
+assembler pierce : piercing-rounds-magazine
+assembler nade : grenade
+assembler wall : stone-wall
+assembler sci : military-science-pack
+output out @ 0.5/s
+
+iron -> mag
+mag -> pierce
+steel -> pierce
+copper -> pierce
+iron -> nade
+coal -> nade
+brick -> wall
+pierce -> sci
+nade -> sci
+wall -> sci
+sci -> out

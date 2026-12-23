@@ -1,0 +1,14 @@
+# compiler-only reference spec for bench task engine_unit (held out)
+input iron : iron-plate
+input steel : steel-plate
+assembler gear : iron-gear-wheel
+assembler tube : pipe
+assembler engine : engine-unit
+output out @ 0.5/s
+
+iron -> gear
+iron -> tube
+steel -> engine
+gear -> engine
+tube -> engine
+engine -> out

@@ -77,3 +77,31 @@ to find on 4 cores with a C compiler present.
 The generator was developed against these same tasks, so they are not a held-out test. Known
 gaps: no fluids, and no way for a product to cross a cut in a belt (an agent used a filtered
 inserter for that), which is why two_sciences needs two blocks.
+
+## Round 2: corridor generator in the skill (6 solid-item tasks, one run per cell)
+
+Supplies had to be outside the block in every arm. The last three tasks were held out: the
+generator was never run on them until the agent runs. "Corridor, no agent" is one default run.
+
+| Task | corridor, no agent | solo | sim | skill |
+|---|---|---|---|---|
+| circuits_6 | 200 | 135 | 135 | 135 |
+| green_science | 240 | 190 | 200 | 198 |
+| two_sciences | 462 | 208 | 189 | 210 |
+| engine_unit (held out) | 220 | 132 | 135 | 130 |
+| fast_inserter (held out) | 312 | 121 | 117 | 112 |
+| military_science (held out) | 504 | 143 | 143 | 150 |
+| **passed** | **6/6** | **6/6** | **6/6** | **6/6** |
+| **total tiles** | 1938 | 929 | 919 | 935 |
+| **mean cost** | - | $1.52 | $1.18 | $1.06 |
+| **mean output tokens** | - | 46,444 | 35,861 | 32,685 |
+
+- The skill still did not improve the outcome. All six skill agents compiled a corridor
+  layout, then discarded it for a smaller one of their own.
+- The skill arm was cheapest on average, but not on every task, and with one run per cell the
+  gap could be noise.
+- The generator does carry over to unseen recipes: 3/3 pass in-game. Its blocks are 1.7-3.5x
+  the best agent's there. All three came out as two stacked copies, so stages that need one
+  machine get two (military_science: 14 machines against the agents' 10).
+
+Data, blueprints and transcripts are in `results/round2/`.

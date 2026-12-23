@@ -1,0 +1,21 @@
+# compiler-only reference spec for bench task fast_inserter (held out)
+input iron : iron-plate
+input copper : copper-plate
+assembler gear : iron-gear-wheel
+assembler cable : copper-cable
+assembler chip : electronic-circuit
+assembler arm : inserter
+assembler fast : fast-inserter
+output out @ 1/s
+
+iron -> gear
+copper -> cable
+cable -> chip
+iron -> chip
+iron -> arm
+gear -> arm
+chip -> arm
+iron -> fast
+chip -> fast
+arm -> fast
+fast -> out

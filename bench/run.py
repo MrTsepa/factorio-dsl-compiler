@@ -108,8 +108,8 @@ def parse(stream: str) -> dict:
                     r["suspect"].append(c[:300])
         elif ev.get("type") == "result":
             u = ev.get("usage", {})
-            r.update(cost_usd=round(ev.get("total_cost_usd") or 0, 3), turns=ev.get("num_turns"),
-                     output_tokens=u.get("output_tokens"), end=ev.get("subtype"),
+            r.update(cost_usd=round(ev.get("total_cost_usd") or 0, 3), turns=(r.get("turns") or 0) + (ev.get("num_turns") or 0),
+                     output_tokens=(r.get("output_tokens") or 0) + (u.get("output_tokens") or 0), end=ev.get("subtype"),
                      final=(ev.get("result") or "")[-1500:])
     return r
 
